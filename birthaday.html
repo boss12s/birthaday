@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎂 Birthday Quiz</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 600px;
+            width: 100%;
+            padding: 40px 30px;
+            animation: slideUp 0.5s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .balloons {
+            text-align: center;
+            font-size: 60px;
+            margin-bottom: 10px;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        h1 {
+            text-align: center;
+            color: #764ba2;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            width: 0%;
+            transition: width 0.3s ease;
+            border-radius: 10px;
+        }
+
+        .question-box {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .question-box.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateX(30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .question-number {
+            background: #764ba2;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            display: inline-block;
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            font-size: 18px;
+            color: #333;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #764ba2;
+            box-shadow: 0 0 0 3px rgba(118, 75, 162, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option-btn {
+            padding: 15px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+            font-size: 16px;
+        }
+
+        .option-btn:hover {
+            border-color: #764ba2;
+            background: #f3e8ff;
+        }
+
+        .option-btn.selected {
+            border-color: #764ba2;
+            background: #764ba2;
+            color: white;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 30px;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            flex: 1;
+        }
+
+        .btn-prev {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        .btn-prev:hover {
+            background: #d0d0d0;
+        }
+
+        .btn-next, .btn-submit {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .btn-next:hover, .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(118, 75, 162, 0.3);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        /* Gift Screen */
+        .gift-screen {
+            display: none;
+            text-align: center;
+            animation: popIn 0.6s ease;
+        }
+
+        .gift-screen.active {
+            display: block;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0); opacity: 0; }
+            80% { transform: scale(1.1); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .gift-emoji {
+            font-size: 100px;
+            animation: bounce 1s infinite;
+        }
+
+        .gift-message {
+            font-size: 24px;
+            color: #764ba2;
+            margin: 20px 0;
+            font-weight: bold;
+        }
+
+        .gift-box {
+            background: #f3e8ff;
+            padding: 30px;
+            border-radius: 20px;
+            margin: 20px 0;
+            font-size: 18px;
+            line-height: 1.6;
+        }
+
+        .confetti {
+            position: fixed;
+            top: -10px;
+            font-size: 30px;
+            animation: fall linear forwards;
+            z-index: 999;
+            pointer-events: none;
+        }
+
+        @keyframes fall {
+            to {
+                top: 110vh;
+                transform: rotate(720deg);
+            }
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #e0e0e0;
+            border-top: 4px solid #764ba2;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 25px 15px;
+            }
+            h1 {
+                font-size: 22px;
+            }
+            .btn {
+                padding: 12px 20px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Confetti Container -->
+    <div id="confetti-container"></div>
+
+    <div class="container">
+        
+        <!-- Name Input Screen -->
+        <div id="name-screen">
+            <div class="balloons">🎈🎂🎈</div>
+            <h1>🎉 Birthday Quiz Time!</h1>
+            <p class="subtitle">10 Mazedaar Sawaal, Phir Milega Gift 🎁</p>
+            
+            <div style="margin-top: 30px;">
+                <label>Pehle Apna Naam Batao:</label>
+                <input type="text" id="userName" placeholder="Apna naam likho..." maxlength="30">
+                <div class="btn-group" style="margin-top: 20px;">
+                    <button class="btn btn-next" onclick="startQuiz()">Shuru Karo! 🚀</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quiz Screen (hidden initially) -->
+        <div id="quiz-screen" style="display: none;">
+            <div class="balloons">🎂</div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <span class="question-number" id="qNumber">Question 1/10</span>
+            
+            <div id="questions-container"></div>
+            
+            <div class="btn-group">
+                <button class="btn btn-prev" id="prevBtn" onclick="prevQuestion()" disabled>⬅️ Pichla</button>
+                <button class="btn btn-next" id="nextBtn" onclick="nextQuestion()">Agla ➡️</button>
+                <button class="btn btn-submit" id="submitBtn" onclick="submitQuiz()" style="display: none;">🎁 Gift Pao!</button>
+            </div>
+        </div>
+
+        <!-- Loading Screen -->
+        <div id="loading-screen" style="display: none;" class="loading">
+            <div class="spinner"></div>
+            <p>Answers save ho rahe hain...</p>
+        </div>
+
+        <!-- Gift Screen (hidden initially) -->
+        <div id="gift-screen" class="gift-screen">
+            <div class="gift-emoji">🎁</div>
+            <div class="gift-message">Yeh Lo Aapka Birthday Gift!</div>
+            <div class="gift-box" id="giftContent"></div>
+            <p style="color: #666;">Ye link kisi aur ko bhej ke unke answers bhi dekh sakte ho!</p>
+            <p style="margin-top: 10px; font-size: 14px;">Made with ❤️ for Birthday Fun</p>
+        </div>
+    </div>
+
+    <script>
+        // ⚠️ YAHAN APNA GOOGLE SHEETS WEB APP URL PASTE KARO
+        const GOOGLE_SHEET_URL = 'https://script.google.com/macros/s/AKfycbzA-K7QgaJuXYYCi0KRURcE4fJVVYIG4Y32iQLvqWcOf6xl2Qs06lSs8-SzeB1VIVRiCQ/exec';
+        
+        // Quiz Questions
+        const questions = [
+            { q: 'Birthday wale insaan ka favorite color kya hai? 🤔', type: 'text' },
+            { q: 'Woh subah jaldi uthta hai ya late? ⏰', type: 'options', options: ['Jaldi (Suraj se pehle)', 'Late (Suraj dekh ke sota hai)', 'Kabhi jaldi kabhi late'] },
+            { q: 'Uski favorite mithai kaunsi hai? 🍬', type: 'text' },
+            { q: 'Woh pizza me pineapple pasand karta hai? 🍍', type: 'options', options: ['Haan (Ajooba insaan)', 'Nahi (Samajhdar)', 'Kabhi kabhi'] },
+            { q: 'Ek aadat jo tumhe uski sabse funny lagti hai? 😂', type: 'textarea' },
+            { q: 'Uski dream destination kaunsi hai? ✈️', type: 'text' },
+            { q: 'Woh kis animal se sabse zyada darta hai? 🐍', type: 'text' },
+            { q: 'Uski favorite movie/series kaunsi hai? 🎬', type: 'text' },
+            { q: 'Agar woh kisi celebrity se mil sakta, toh kaun? 🌟', type: 'text' },
+            { q: 'Use ek line me describe karo (mast wali) 💝', type: 'textarea' }
+        ];
+
+        let currentQuestion = 0;
+        let answers = {};
+        let userName = '';
+
+        // Start Quiz
+        function startQuiz() {
+            userName = document.getElementById('userName').value.trim();
+            if (!userName) {
+                alert('Arrey! Pehle naam toh likho 😄');
+                return;
+            }
+            
+            document.getElementById('name-screen').style.display = 'none';
+            document.getElementById('quiz-screen').style.display = 'block';
+            renderQuestions();
+            showQuestion(0);
+        }
+
+        // Render all questions
+        function renderQuestions() {
+            const container = document.getElementById('questions-container');
+            container.innerHTML = '';
+            
+            questions.forEach((q, index) => {
+                const div = document.createElement('div');
+                div.className = 'question-box';
+                div.id = `q-${index}`;
+                
+                let inputHTML = '';
+                if (q.type === 'text') {
+                    inputHTML = `<input type="text" name="q${index}" placeholder="Apna jawab likho..." onchange="saveAnswer(${index}, this.value)">`;
+                } else if (q.type === 'textarea') {
+                    inputHTML = `<textarea name="q${index}" placeholder="Vistaar se likho..." onchange="saveAnswer(${index}, this.value)"></textarea>`;
+                } else if (q.type === 'options') {
+                    inputHTML = '<div class="options">';
+                    q.options.forEach((opt, oi) => {
+                        inputHTML += `<button type="button" class="option-btn" onclick="selectOption(${index}, '${opt.replace(/'/g, "\\'")}', this)">${opt}</button>`;
+                    });
+                    inputHTML += '</div>';
+                }
+                
+                div.innerHTML = `
+                    <label>${q.q}</label>
+                    ${inputHTML}
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        // Show specific question
+        function showQuestion(index) {
+            document.querySelectorAll('.question-box').forEach(box => box.classList.remove('active'));
+            document.getElementById(`q-${index}`).classList.add('active');
+            
+            document.getElementById('qNumber').textContent = `Question ${index + 1}/${questions.length}`;
+            
+            // Progress bar
+            const progress = ((index + 1) / questions.length) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+            
+            // Buttons
+            document.getElementById('prevBtn').disabled = index === 0;
+            
+            if (index === questions.length - 1) {
+                document.getElementById('nextBtn').style.display = 'none';
+                document.getElementById('submitBtn').style.display = 'block';
+            } else {
+                document.getElementById('nextBtn').style.display = 'block';
+                document.getElementById('submitBtn').style.display = 'none';
+            }
+            
+            currentQuestion = index;
+            
+            // Restore answer if exists
+            if (answers[index]) {
+                const input = document.querySelector(`[name="q${index}"]`);
+                if (input) input.value = answers[index];
+            }
+        }
+
+        // Next question
+        function nextQuestion() {
+            if (currentQuestion < questions.length - 1) {
+                showQuestion(currentQuestion + 1);
+            }
+        }
+
+        // Previous question
+        function prevQuestion() {
+            if (currentQuestion > 0) {
+                showQuestion(currentQuestion - 1);
+            }
+        }
+
+        // Save answer
+        function saveAnswer(index, value) {
+            answers[index] = value;
+        }
+
+        // Select option
+        function selectOption(index, value, btn) {
+            btn.parentElement.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+            answers[index] = value;
+        }
+
+        // Submit quiz
+        async function submitQuiz() {
+            // Check all answered
+            let allAnswered = true;
+            for (let i = 0; i < questions.length; i++) {
+                if (!answers[i] || answers[i].trim() === '') {
+                    allAnswered = false;
+                    alert(`Arrey! Question ${i + 1} ka jawab toh do 😅`);
+                    showQuestion(i);
+                    return;
+                }
+            }
+            
+            // Show loading
+            document.getElementById('quiz-screen').style.display = 'none';
+            document.getElementById('loading-screen').style.display = 'block';
+            
+            // Prepare data
+            const data = {
+                naam: userName,
+                q1: answers[0],
+                q2: answers[1],
+                q3: answers[2],
+                q4: answers[3],
+                q5: answers[4],
+                q6: answers[5],
+                q7: answers[6],
+                q8: answers[7],
+                q9: answers[8],
+                q10: answers[9]
+            };
+            
+            // Save to Google Sheets
+            try {
+                await fetch(GOOGLE_SHEET_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                // Even with no-cors, still show success for user experience
+                setTimeout(() => {
+                    showGift();
+                }, 2000);
+                
+            } catch (error) {
+                console.log('Error:', error);
+                // Still show gift even if save fails
+                setTimeout(() => {
+                    showGift();
+                }, 2000);
+            }
+        }
+
+        // Show gift
+        function showGift() {
+            document.getElementById('loading-screen').style.display = 'none';
+            document.getElementById('gift-screen').classList.add('active');
+            
+            // Random gift messages
+            const gifts = [
+                `🎂 <strong>${userName}</strong>, tumhare liye unlimited birthday cake!<br>Bas khud banana seekh lo 😂<br><br>🎁 Virtual hugs ka lifetime supply!<br><br>🎉 Aaj ka din special hai kyunki tum exist karte ho!`,
+                
+                `🌟 <strong>${userName}</strong> ke liye Good Luck ka guarantee card!<br><br>🎪 Kisi bhi sad moment pe hasne ki free permission!<br><br>🎈 Hawa me udne ke sapne (sapne hi rahenge) 😄`,
+                
+                `💝 <strong>${userName}</strong>, tum jeet gaye!<br><br>🏆 Prize: Ek pura din bina kisi kaam ke!<br><br>🎊 Zindagi bhar ki khushi ka coupon!<br><br>Note: Coupon sirf tab kaam karega jab tum khush rahna chaho 😊`
+            ];
+            
+            const randomGift = gifts[Math.floor(Math.random() * gifts.length)];
+            document.getElementById('giftContent').innerHTML = randomGift;
+            
+            // Launch confetti!
+            launchConfetti();
+        }
+
+        // Confetti animation
+        function launchConfetti() {
+            const emojis = ['🎉', '🎊', '🎈', '🎂', '🎁', '🥳', '💝', '🌟', '✨', '🎀'];
+            const container = document.getElementById('confetti-container');
+            
+            for (let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                    confetti.style.left = Math.random() * 100 + '%';
+                    confetti.style.animationDuration = (Math.random() * 3 + 2) + 's';
+                    confetti.style.animationDelay = Math.random() * 0.5 + 's';
+                    container.appendChild(confetti);
+                    
+                    // Remove after animation
+                    setTimeout(() => confetti.remove(), 4000);
+                }, i * 50);
+            }
+        }
+    </script>
+</body>
+</html>
